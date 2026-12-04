@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Mobiles{% endblock %}
+{% block content %}
+<h2>Mobiles</h2>
+
+<div class="tabs">
+    <a class="tab{% if brand == 'All' %} active{% endif %}" href="/phones?brand=All">All Mobiles ({{ total_all }})</a>
+    {% for b in brands %}
+    <a class="tab{% if brand == b %} active{% endif %}" href="/phones?brand={{ b|urlencode }}">
+        {{ b }} ({{ brand_counts.get(b, 0) }})
+    </a>
+    {% endfor %}
+</div>
+
+<form class="card filters" method="get" action="/phones">
+    <input type="hidden" name="brand" value="{{ brand }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search model...">
+    <select name="ram">
+        <option value="">Any RAM</option>
+        {% for r in ram_options %}
+        <option value="{{ r }}" {% if ram==r %}selected{% endif %}>{{ r }} GB RAM</option>
+        {% endfor %}
+    </select>
+    <select name="rom">
+        <option value="">Any ROM</option>
+        {% for r in rom_options %}
+        <option value="{{ r }}" {% if rom==r %}selected{% endif %}>{{ r }} GB ROM</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        {% for key, label in sort_options.items() %}
+        <option value="{{ key }}" {% if sort==key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+    <a class="btn-light" href="/phones?brand={{ brand|urlencode }}">Reset</a>
+</form>
+
+<p class="muted">{{ phones|length }} phone(s) found in <b>{{ brand }}</b></p>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>RAM / ROM</th>
+                <th>Colour</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in phones %}
+            <tr>
+                <td>{{ p.brand }}</td>
+                <td><a href="/phones/{{ p.id }}">{{ p.model_name }}</a></td>
+                <td>{{ p.ram_gb }} GB / {{ p.rom_gb }} GB</td>
+                <td>{{ p.color or '-' }}</td>
+                <td>{{ p.selling_price|money }}</td>
+                <td><span class="badge {% if p.stock == 0 %}bad{% elif p.stock <= 2 %}warn{% else %}ok{% endif %}">{{
+                        p.stock }}</span></td>
+                <td class="actions">
+                    <a href="/phones/{{ p.id }}">View</a>
+                    <a class="btn-small" href="/sell/{{ p.id }}">Sell</a>
+                    <a href="/phones/{{ p.id }}/edit">Edit</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="muted">No phones found. <a href="/phones/new">Add one</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

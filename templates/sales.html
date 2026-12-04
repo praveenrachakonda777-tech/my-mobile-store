@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<h2>Bills & Payments</h2>
+
+<form class="card filters" method="get" action="/sales">
+  <label>From <input type="date" name="start" value="{{ start }}"></label>
+  <label>To <input type="date" name="end" value="{{ end }}"></label>
+  <select name="mode">
+    <option value="">All payment modes</option>
+    {% for m in payment_modes %}
+      <option value="{{ m }}" {% if mode == m %}selected{% endif %}>{{ m }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  <a class="btn-light" href="/sales">Reset</a>
+</form>
+
+<div class="cards">
+  <div class="card stat"><span>Bills</span><b>{{ totals.count }}</b></div>
+  <div class="card stat"><span>Total sales</span><b>{{ totals.total|money }}</b></div>
+  <div class="card stat"><span>Collected</span><b>{{ totals.paid|money }}</b></div>
+  <div class="card stat warn"><span>Due</span><b>{{ totals.due|money }}</b></div>
+  <div class="card stat"><span>Profit</span><b>{{ totals.profit|money }}</b></div>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Invoice</th><th>Date & time</th><th>Customer</th><th>Phone</th><th>Qty</th>
+        <th>Total</th><th>Paid</th><th>Balance</th><th>Mode</th></tr>
+  </thead>
+  <tbody>
+  {% for s in sales %}
+    <tr>
+      <td><a href="/invoice/{{ s.id }}">{{ s.invoice_no }}</a></td>
+      <td>{{ s.sale_date|dt }}</td>
+      <td>{{ s.customer.name }}<br><small class="muted">{{ s.customer.mobile }}</small></td>
+      <td>{{ s.phone.brand }} {{ s.phone.model_name }}</td>
+      <td>{{ s.quantity }}</td>
+      <td>{{ s.total|money }}</td>
+      <td>{{ s.amount_paid|money }}</td>
+      <td>{% if s.balance > 0 %}<span class="badge warn">{{ s.balance|money }}</span>{% else %}<span class="badge ok">Paid</span>{% endif %}</td>
+      <td>{{ s.payment_mode }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">No bills found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

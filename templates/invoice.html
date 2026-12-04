@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ sale.invoice_no }}{% endblock %}
+{% block content %}
+<div class="card invoice">
+  <div class="inv-head">
+    <div>
+      <h2>Praveen's Mobile Store</h2>
+      <p class="muted">Mobile phones · Sales & service</p>
+    </div>
+    <div class="right">
+      <b>{{ sale.invoice_no }}</b><br>
+      {{ sale.sale_date|dt }}
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h4>Bill to</h4>
+      <p>{{ sale.customer.name }}<br>{{ sale.customer.mobile }}<br>{{ sale.customer.address or '' }}</p>
+    </div>
+    <div>
+      <h4>Payment</h4>
+      <p>Mode: {{ sale.payment_mode }}<br>
+         Status: <span class="badge {{ 'ok' if sale.balance == 0 else 'warn' }}">
+           {{ 'Paid' if sale.balance == 0 else 'Due' }}</span></p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>{{ sale.phone.brand }} {{ sale.phone.model_name }}
+            ({{ sale.phone.ram_gb }}/{{ sale.phone.rom_gb }} GB)</td>
+        <td>{{ sale.quantity }}</td>
+        <td>{{ sale.unit_price|money }}</td>
+        <td>{{ (sale.unit_price * sale.quantity)|money }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Discount</td><td>- {{ sale.discount|money }}</td></tr>
+    <tr><td><b>Total</b></td><td><b>{{ sale.total|money }}</b></td></tr>
+    <tr><td>Paid</td><td>{{ sale.amount_paid|money }}</td></tr>
+    <tr><td><b>Balance due</b></td><td><b>{{ sale.balance|money }}</b></td></tr>
+  </table>
+
+  {% if sale.notes %}<p><b>Notes:</b> {{ sale.notes }}</p>{% endif %}
+  <p class="muted small">Thank you for shopping at Praveen's Mobile Store!</p>
+</div>
+
+<div class="actions-bar no-print">
+  <a class="btn-light" href="/sales">All bills</a>
+  <a class="btn-light" href="/sell/{{ sale.phone_id }}">New bill</a>
+  <span class="muted small">Press Ctrl + P to print this bill</span>
+</div>
+
+{% if sale.balance > 0 %}
+<form class="card inline no-print" method="post" action="/sales/{{ sale.id }}/pay">
+  <b>Collect due ({{ sale.balance|money }}):</b>
+  <input type="number" step="0.01" min="1" max="{{ sale.balance }}" name="amount" required>
+  <select name="payment_mode">
+    {% for m in payment_modes %}<option>{{ m }}</option>{% endfor %}
+  </select>
+  <button type="submit">Receive payment</button>
+</form>
+{% endif %}
+
+<form class="no-print" method="post" action="/sales/{{ sale.id }}/delete">
+  <button class="danger" type="submit">Delete bill (restores stock)</button>
+</form>
+{% endblock %}

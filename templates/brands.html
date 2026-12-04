@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Brand Sales{% endblock %}
+{% block content %}
+<h2>Brand Sales Dashboard</h2>
+
+<form class="card filters" method="get" action="/brands">
+  <label>From <input type="date" name="start" value="{{ start }}"></label>
+  <label>To <input type="date" name="end" value="{{ end }}"></label>
+  <button type="submit">Show</button>
+  <a class="btn-light" href="/brands">All time</a>
+</form>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Brand</th><th>Models</th><th>Stock</th><th>Stock value</th>
+        <th>Units sold</th><th>Revenue</th><th>Profit</th><th>Share</th></tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a href="/phones?brand={{ r.brand|urlencode }}"><b>{{ r.brand }}</b></a></td>
+      <td>{{ r.models }}</td>
+      <td>{{ r.stock }}</td>
+      <td>{{ r.stock_value|money }}</td>
+      <td>{{ r.units }}</td>
+      <td>{{ r.revenue|money }}</td>
+      <td>{{ r.profit|money }}</td>
+      <td>
+        <div class="bar"><div style="width: {{ r.bar }}%"></div></div>
+        <small>{{ '%.1f'|format(r.share) }}%</small>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">No brands yet. <a href="/phones/new">Add a phone</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ phone.model_name }}{% endblock %}
+{% block content %}
+<h2>{{ phone.brand }} {{ phone.model_name }}</h2>
+<p class="muted">{{ phone.ram_gb }} GB RAM · {{ phone.rom_gb }} GB ROM · {{ phone.color or 'No colour' }} · Added {{
+    phone.date_added|dt }}</p>
+
+<div class="actions-bar">
+    <a class="btn" href="/sell/{{ phone.id }}">🧾 Sell this phone</a>
+    <a class="btn-light" href="/phones/{{ phone.id }}/edit">Edit</a>
+    <a class="btn-light" href="/phones?brand={{ phone.brand|urlencode }}">Back to {{ phone.brand }}</a>
+</div>
+
+<div class="cards">
+    <div class="card stat"><span>Stock</span><b>{{ phone.stock }}</b>
+        <small>{% if phone.stock == 0 %}Out of stock{% elif phone.stock <= 2 %}Low stock{% else %}In stock{% endif
+                %}</small>
+    </div>
+    <div class="card stat"><span>Selling price</span><b>{{ phone.selling_price|money }}</b></div>
+    <div class="card stat"><span>Cost price</span><b>{{ phone.cost_price|money }}</b></div>
+    <div class="card stat"><span>Margin</span><b>{{ '%.1f'|format(stats.margin) }}%</b></div>
+    <div class="card stat"><span>Units sold</span><b>{{ stats.units }}</b></div>
+    <div class="card stat"><span>Revenue</span><b>{{ stats.revenue|money }}</b></div>
+    <div class="card stat"><span>Profit</span><b>{{ stats.profit|money }}</b></div>
+    <div class="card stat warn"><span>Pending due</span><b>{{ stats.due|money }}</b></div>
+</div>
+
+<div class="two-col">
+    <section class="card">
+        <h3>Restock</h3>
+        <form class="inline" method="post" action="/phones/{{ phone.id }}/restock">
+            <input type="number" name="quantity" min="1" required placeholder="Quantity">
+            <button type="submit">Add stock</button>
+        </form>
+
+        <h3>Danger zone</h3>
+        <form method="post" action="/phones/{{ phone.id }}/delete">
+            <button class="danger" type="submit">Delete phone</button>
+        </form>
+        <p class="muted small">Phones that have bills cannot be deleted.</p>
+    </section>
+
+    <section class="card">
+        <h3>Sales history</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date & time</th>
+                        <th>Customer</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Due</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sales %}
+                    <tr>
+                        <td><a href="/invoice/{{ s.id }}">{{ s.invoice_no }}</a></td>
+                        <td>{{ s.sale_date|dt }}</td>
+                        <td>{{ s.customer.name }}</td>
+                        <td>{{ s.quantity }}</td>
+                        <td>{{ s.total|money }}</td>
+                        <td>{{ s.balance|money }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="muted">No sales for this phone yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

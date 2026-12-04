@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Phone form{% endblock %}
+{% block content %}
+<h2>{% if phone %}Edit {{ phone.model_name }}{% else %}Add New Phone{% endif %}</h2>
+
+<form class="card form-grid" method="post" action="{{ action }}">
+  <label>Brand
+    <select name="brand" required>
+      {% for b in brands %}
+        <option value="{{ b }}" {% if phone and phone.brand == b %}selected{% endif %}>{{ b }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Model name
+    <input name="model_name" required minlength="2" placeholder="e.g. Redmi Note 13 Pro"
+           value="{{ phone.model_name if phone else '' }}">
+  </label>
+
+  <label>Colour
+    <input name="color" value="{{ phone.color if phone else '' }}">
+  </label>
+
+  <label>RAM (GB)
+    <input type="number" name="ram_gb" min="1" required value="{{ phone.ram_gb if phone else '' }}">
+  </label>
+
+  <label>ROM / Storage (GB)
+    <input type="number" name="rom_gb" min="1" required value="{{ phone.rom_gb if phone else '' }}">
+  </label>
+
+  <label>Cost price (₹)
+    <input type="number" step="0.01" name="cost_price" min="0" value="{{ phone.cost_price if phone else 0 }}">
+  </label>
+
+  <label>Selling price (₹)
+    <input type="number" step="0.01" name="selling_price" min="1" required value="{{ phone.selling_price if phone else '' }}">
+  </label>
+
+  <label>Stock quantity
+    <input type="number" name="stock" min="0" value="{{ phone.stock if phone else 0 }}">
+  </label>
+
+  <div class="form-actions">
+    <button type="submit">{% if phone %}Update phone{% else %}Save phone{% endif %}</button>
+    <a class="btn-light" href="/phones">Cancel</a>
+  </div>
+</form>
+{% endblock %}

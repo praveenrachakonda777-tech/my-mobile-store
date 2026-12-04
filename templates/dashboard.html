@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Store Dashboard</h2>
+
+<div class="cards">
+  <div class="card stat"><span>Phone models</span><b>{{ stats.models }}</b></div>
+  <div class="card stat"><span>Units in stock</span><b>{{ stats.stock_units }}</b></div>
+  <div class="card stat"><span>Stock value (selling)</span><b>{{ stats.stock_value|money }}</b></div>
+  <div class="card stat"><span>Stock cost</span><b>{{ stats.stock_cost|money }}</b></div>
+  <div class="card stat"><span>Total bills</span><b>{{ stats.bills }}</b></div>
+  <div class="card stat"><span>Revenue</span><b>{{ stats.revenue|money }}</b></div>
+  <div class="card stat"><span>Profit</span><b>{{ stats.profit|money }}</b></div>
+  <div class="card stat"><span>Collected</span><b>{{ stats.collected|money }}</b></div>
+  <div class="card stat warn"><span>Pending due</span><b>{{ stats.due|money }}</b></div>
+  <div class="card stat"><span>Today</span><b>{{ stats.today_bills }} bills · {{ stats.today_revenue|money }}</b></div>
+  <div class="card stat"><span>Customers</span><b>{{ stats.customers }}</b></div>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h3>Top selling phones</h3>
+    {% for phone, units, pct in top_sellers %}
+      <div class="bar-row">
+        <span>{{ phone.brand }} {{ phone.model_name }}</span>
+        <div class="bar"><div style="width: {{ pct }}%"></div></div>
+        <b>{{ units }}</b>
+      </div>
+    {% else %}
+      <p class="muted">No sales yet.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h3>Revenue by payment mode</h3>
+    {% for mode, amount, pct in mode_rows %}
+      <div class="bar-row">
+        <span>{{ mode }}</span>
+        <div class="bar"><div style="width: {{ pct }}%"></div></div>
+        <b>{{ amount|money }}</b>
+      </div>
+    {% else %}
+      <p class="muted">No payments yet.</p>
+    {% endfor %}
+  </section>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h3>⚠️ Low stock (2 or less)</h3>
+    {% for p in low_stock %}
+      <p><a href="/phones/{{ p.id }}">{{ p.brand }} {{ p.model_name }}</a>
+         ({{ p.ram_gb }}/{{ p.rom_gb }} GB) — <b>{{ p.stock }}</b> left</p>
+    {% else %}
+      <p class="muted">All stock levels are healthy.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h3>Recent bills</h3>
+    {% for s in recent %}
+      <p><a href="/invoice/{{ s.id }}">{{ s.invoice_no }}</a> · {{ s.customer.name }} ·
+         {{ s.phone.model_name }} · {{ s.total|money }} · {{ s.sale_date|dt }}</p>
+    {% else %}
+      <p class="muted">No bills yet. <a href="/phones">Sell a phone</a></p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

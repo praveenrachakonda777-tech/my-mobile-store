@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Praveen's Mobile Store{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+<header class="topbar no-print">
+  <h1>📱 Praveen's Mobile Store</h1>
+  <nav>
+    <a href="/">Dashboard</a>
+    <a href="/phones">Mobiles</a>
+    <a href="/brands">Brand Sales</a>
+    <a href="/sales">Bills</a>
+    <a href="/customers">Customers</a>
+    <a class="btn-light" href="/phones/new">+ Add Phone</a>
+  </nav>
+</header>
+
+<main>
+  {% if flash %}
+    <div class="flash{% if flash.startswith('Error') %} error{% endif %}">{{ flash }}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="no-print">Praveen's Mobile Store &copy; 2026</footer>
+</body>
+</html>

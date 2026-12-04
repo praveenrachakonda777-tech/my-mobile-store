@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sell phone{% endblock %}
+{% block content %}
+<h2>Sell {{ phone.brand }} {{ phone.model_name }}</h2>
+
+<div class="card summary">
+  <b>{{ phone.ram_gb }} GB / {{ phone.rom_gb }} GB</b> ·
+  Price: <b>{{ phone.selling_price|money }}</b> each ·
+  Stock available: <b>{{ phone.stock }}</b>
+</div>
+
+<form class="card form-grid" method="post" action="/sell/{{ phone.id }}">
+  <h3 class="full">Customer details</h3>
+  <label>Customer name <input name="customer_name" required minlength="2"></label>
+  <label>Mobile number <input name="mobile" required minlength="10" maxlength="15"></label>
+  <label class="full">Address <input name="address"></label>
+
+  <h3 class="full">Bill & payment</h3>
+  <label>Quantity
+    <input type="number" name="quantity" min="1" max="{{ phone.stock }}" value="1" required>
+  </label>
+  <label>Discount (₹)
+    <input type="number" step="0.01" name="discount" min="0" value="0">
+  </label>
+  <label>Amount paid now (₹)
+    <input type="number" step="0.01" name="amount_paid" min="0" value="0">
+  </label>
+  <label>Payment mode
+    <select name="payment_mode">
+      {% for m in payment_modes %}<option>{{ m }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="full">Notes <input name="notes" placeholder="IMEI, warranty, accessories..."></label>
+
+  <div class="form-actions full">
+    <button type="submit">Create bill</button>
+    <a class="btn-light" href="/phones/{{ phone.id }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
